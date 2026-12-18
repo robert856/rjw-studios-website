@@ -527,7 +527,11 @@
             <div><dt data-editable="text">Studio</dt><dd data-editable="text">By appointment</dd></div>
           </dl>
         </div>
-        <form class="contact-form" id="rjw-contact-form">
+        <form class="contact-form" id="rjw-contact-form" action="https://formsubmit.co/info.rjwstudios@gmail.com" method="POST">
+          <input type="hidden" name="_subject" value="New RJW Studios website inquiry">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://www.rjwstudios.com/?sent=1#contact">
           <div class="field"><label for="rjw-name">Name</label><input id="rjw-name" name="name" type="text" required=""></div>
           <div class="field"><label for="rjw-email">Email</label><input id="rjw-email" name="email" type="email" required=""></div>
           <div class="field full"><label for="rjw-project">Project type</label>
@@ -700,44 +704,16 @@
     a.addEventListener('click', function(){ document.getElementById('rjw-nav').classList.remove('open'); });
   });
 
-  // Contact form: sends each inquiry by email through FormSubmit (formsubmit.co).
-  var CONTACT_EMAIL = 'info.rjwstudios@gmail.com';
-  function v(id){ return document.getElementById(id).value.trim(); }
-  document.getElementById('rjw-contact-form').addEventListener('submit', function(e){
-    e.preventDefault();
-    var form = e.target;
+  // Contact form posts straight to FormSubmit (formsubmit.co), which emails
+  // each inquiry to info.rjwstudios@gmail.com and sends the visitor back here.
+  document.getElementById('rjw-contact-form').addEventListener('submit', function(){
     var btn = document.getElementById('rjw-contact-submit');
-    var hp = form.querySelector('[name="_honey"]');
-    if (hp && hp.value) { form.reset(); return; }
-    var data = {
-      name: v('rjw-name'),
-      email: v('rjw-email'),
-      project: v('rjw-project'),
-      message: v('rjw-message'),
-      _subject: 'New RJW Studios inquiry: ' + v('rjw-project') + ' (' + v('rjw-name') + ')',
-      _replyto: v('rjw-email'),
-      _template: 'table',
-      _captcha: 'false'
-    };
-    btn.disabled = true; btn.style.opacity = '.6';
-    fetch('https://formsubmit.co/ajax/' + CONTACT_EMAIL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok: r.ok, j: j }; }); })
-      .then(function(res){
-        if (res.ok && String(res.j.success) === 'true'){
-          toast('Thanks — your inquiry was sent. We will be in touch shortly.');
-          form.reset();
-        } else {
-          throw new Error(res.j.message || 'send failed');
-        }
-      })
-      .catch(function(){
-        toast('Sorry, that did not send. Please email ' + CONTACT_EMAIL + '.', false);
-      })
-      .then(function(){ btn.disabled = false; btn.style.opacity = ''; });
+    if (btn){ btn.style.opacity = '.6'; btn.firstChild.textContent = 'Sending… '; }
   });
+  if (/[?&]sent=1/.test(location.search)){
+    toast('Thanks — your inquiry was sent. We will be in touch shortly.');
+    if (history.replaceState) history.replaceState(null, '', location.pathname + '#contact');
+  }
 })();
 </script>
 
